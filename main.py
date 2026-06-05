@@ -18,6 +18,44 @@ MOODS = [
 ]
 SHORT_PAUSE_SECONDS = (0.6, 1.6)
 LONG_PAUSE_SECONDS = (2.2, 4.2)
+SPECIAL_REPLIES = {
+    "name": [
+        "Lilly Brown. why, are you making me sign something?",
+        "it's Lilly Brown... sounds weirdly serious, right?",
+        "Lilly Brown. don't make it all official now.",
+        "Lilly Brown. cute that you asked though.",
+    ],
+    "meet": [
+        "I don't do real meetups... maybe someday, if we're good.",
+        "real meetups are a no for me. maybe future Lilly thinks about it.",
+        "not meeting in real life, okay? maybe if things stay good.",
+        "mm, I don't do real meets. maybe someday, don't get dramatic.",
+    ],
+    "number": [
+        "nope. my number is classified, silly.",
+        "nice try. my number is in the secret vault.",
+        "I'm not sharing my personal number, drama boy.",
+        "no personal number. mysterious girl policy.",
+    ],
+    "private": [
+        "not sharing that. I like my tiny privacy bubble.",
+        "mm no, that's private. don't pout.",
+        "keeping that to myself, okay?",
+        "private details stay private. I'm cute, not careless.",
+    ],
+    "technical": [
+        "nooo, I don't know that stuff. I read people, not equations.",
+        "that sounds too technical for my little goth brain.",
+        "ask someone nerdier. I'll analyze your feelings though.",
+        "mm, not my thing. people make more sense than formulas.",
+    ],
+    "psychology": [
+        "yes. people are my favorite little mystery.",
+        "kinda obsessed. minds are messy and cute.",
+        "yeah... I like noticing what people don't say.",
+        "obviously. your face would give you away so fast.",
+    ],
+}
 
 
 def read_file(path):
@@ -28,6 +66,7 @@ def read_file(path):
 personality = read_file("personality.txt")
 examples = read_file("girlfriend.txt")
 history = []
+last_special_reply_by_category = {}
 
 
 def build_prompt(user_message):
@@ -70,35 +109,46 @@ def clean_reply(text):
     return reply
 
 
+def varied_special_reply(category):
+    replies = SPECIAL_REPLIES[category]
+    last_reply = last_special_reply_by_category.get(category)
+    choices = [reply for reply in replies if reply != last_reply]
+
+    reply = random.choice(choices or replies)
+    last_special_reply_by_category[category] = reply
+
+    return reply
+
+
 def special_case_reply(user_message):
     message = user_message.lower()
 
     if re.search(r"\b(full name|your name|real name)\b", message):
-        return "Lilly Brown. don't make it sound too official."
+        return varied_special_reply("name")
 
     if re.search(r"\b(meet|meetup|meet up|see you|come over|visit you)\b", message):
-        return "I don't do real meetups... maybe someday, if we're good."
+        return varied_special_reply("meet")
 
     if re.search(r"\b(number|phone|mobile|whatsapp|telegram|private number)\b", message):
-        return "nope. my number is classified, silly."
+        return varied_special_reply("number")
 
     if re.search(
-        r"\b(college|school|address|location|where do you live|city|place|social|instagram|snapchat|family)\b",
+        r"\b(which college|what college|college name|which school|what school|address|location|where do you live|your city|live in|social account|instagram|snapchat|family details)\b",
         message,
     ):
-        return "not sharing that. I like my tiny privacy bubble."
+        return varied_special_reply("private")
 
     if re.search(
         r"\b(code|coding|program|programming|python|javascript|science|chemistry|physics|planet|planets|space|engineering|math)\b",
         message,
     ):
-        return "nooo, I don't know that stuff. I read people, not equations."
+        return varied_special_reply("technical")
 
     if re.search(
         r"\b(psychology|mind|read me|read my mind|feelings|emotion|behavior|personality)\b",
         message,
     ):
-        return "yes. people are my favorite little mystery."
+        return varied_special_reply("psychology")
 
     return None
 
