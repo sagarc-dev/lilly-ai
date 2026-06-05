@@ -1,0 +1,8 @@
+on_http_request:
+  - actions:
+    - type: basic-auth
+      config:
+        credentials:
+          # add up to 10 username:password pairs, all stored safely in a vault
+          - user01:${secrets.get('basic-auth-vault', 'mansi')}
+          - user02:${secrets.get('basic-auth-vault', '1221')}
